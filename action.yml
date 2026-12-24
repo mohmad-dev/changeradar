@@ -1,0 +1,45 @@
+name: 'ChangeRadar'
+description: 'Breaking-change, migration risk, env contract, and release impact analyzer for Git diffs and CI.'
+author: 'mohmad-dev'
+branding:
+  icon: 'activity'
+  color: 'orange'
+
+inputs:
+  base:
+    description: 'Base git ref (e.g. origin/main or HEAD~1)'
+    required: false
+    default: ''
+  head:
+    description: 'Head git ref (e.g. HEAD)'
+    required: false
+    default: ''
+  format:
+    description: 'Output format (pretty, json, markdown, github, sarif)'
+    required: false
+    default: 'github'
+  fail-on:
+    description: 'Failure threshold (breaking, critical, high, medium, low, none)'
+    required: false
+    default: 'breaking'
+  config:
+    description: 'Optional path to changeradar.config.json'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Run ChangeRadar
+      shell: bash
+      run: |
+        ARGS=("analyze" "--format" "${{ inputs.format }}" "--fail-on" "${{ inputs.fail-on }}")
+        if [ -n "${{ inputs.base }}" ]; then ARGS+=("--base" "${{ inputs.base }}"); fi
+        if [ -n "${{ inputs.head }}" ]; then ARGS+=("--head" "${{ inputs.head }}"); fi
+        if [ -n "${{ inputs.config }}" ]; then ARGS+=("--config" "${{ inputs.config }}"); fi
+        npx --yes @mohmad-dev/changeradar@1.0.0 "${ARGS[@]}"
